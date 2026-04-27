@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorList = document.getElementById('error-list');
 
     const examples = {
-        arithmetic: `int a;\nint b;\na = 10;\nb = 20;\nprint(a + b);`,
+        arithmetic: `#include <stdio.h>\n\nint factorial(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return n * factorial(n - 1);\n}\n\nint main() {\n    int num;\n    int result;\n    num = 5;\n    result = factorial(num);\n    print(result);\n    return 0;\n}`,
         ifelse: `int a;\nint b;\na = 10;\nb = 20;\n\nif (a < b) {\n    print(a);\n} else {\n    print(b);\n}`,
         while: `int i;\ni = 0;\n\nwhile (i < 5) {\n    print(i);\n    i = i + 1;\n}`,
         invalid: `int a;\nb = 10;\nprint(b);`

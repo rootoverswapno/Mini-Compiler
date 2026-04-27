@@ -19,16 +19,35 @@ class TACGenerator:
 
     def generate(self, node):
         if isinstance(node, ProgramNode):
-            for stmt in node.statements:
+            for decl in node.declarations:
+                self.generate(decl)
+                
+        elif isinstance(node, FunctionDeclNode):
+            self.emit('FUNC_BEGIN', None, None, node.name)
+            for param in node.params:
+                self.emit('PARAM_DECL', None, None, param['name'])
+            for stmt in node.body:
                 self.generate(stmt)
+            self.emit('FUNC_END', None, None, node.name)
+
         elif isinstance(node, VarDeclNode):
-            pass # No TAC for declarations usually, or could initialize
+            pass # Variables allocated automatically in this simple model
+            
         elif isinstance(node, AssignNode):
             res = self.generate_expr(node.expression)
             self.emit('=', res, None, node.var_name)
+            
         elif isinstance(node, PrintNode):
-            res = self.generate_expr(node.expression)
-            self.emit('PRINT', res, None, None)
+            if node.expression:
+                res = self.generate_expr(node.expression)
+                self.emit('PRINT', res, None, None)
+            else:
+                self.emit('PRINT_STR', node.is_string.value if node.is_string else '', None, None)
+                
+        elif isinstance(node, ReturnNode):
+            res = self.generate_expr(node.value) if node.value else None
+            self.emit('RETURN', res, None, None)
+            
         elif isinstance(node, IfNode):
             l_then = self.new_label()
             l_else = self.new_label()
@@ -46,6 +65,7 @@ class TACGenerator:
                 for stmt in node.else_block:
                     self.generate(stmt)
             self.emit('LABEL', None, None, l_end)
+            
         elif isinstance(node, WhileNode):
             l_start = self.new_label()
             l_body = self.new_label()
@@ -59,6 +79,9 @@ class TACGenerator:
                 self.generate(stmt)
             self.emit('GOTO', None, None, l_start)
             self.emit('LABEL', None, None, l_end)
+            
+        elif isinstance(node, FunctionCallNode):
+            self.generate_expr(node) # If call is used as a statement
 
     def generate_expr(self, node):
         if isinstance(node, LiteralNode):
@@ -71,6 +94,13 @@ class TACGenerator:
             res = self.new_temp()
             self.emit(node.op, l, r, res)
             return res
+        elif isinstance(node, FunctionCallNode):
+            for arg in node.args:
+                res_arg = self.generate_expr(arg)
+                self.emit('PARAM', None, None, res_arg)
+            res = self.new_temp()
+            self.emit('CALL', node.name, len(node.args), res)
+            return res
 
     def generate_cond(self, node, l_true, l_false):
         if isinstance(node, BinaryOpNode) and node.op in ('<', '>', '<=', '>=', '==', '!='):
@@ -79,7 +109,6 @@ class TACGenerator:
             self.emit(f'IF {node.op}', l, r, l_true)
             self.emit('GOTO', None, None, l_false)
         else:
-            # Fallback for simple values as conditions (0 is false, others true)
             res = self.generate_expr(node)
             self.emit('IF !=', res, '0', l_true)
             self.emit('GOTO', None, None, l_false)

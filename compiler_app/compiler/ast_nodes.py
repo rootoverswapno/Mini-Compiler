@@ -3,13 +3,57 @@ class ASTNode:
         raise NotImplementedError
 
 class ProgramNode(ASTNode):
-    def __init__(self, statements):
-        self.statements = statements
+    def __init__(self, declarations):
+        self.declarations = declarations
 
     def to_dict(self):
         return {
             "type": "Program",
-            "statements": [s.to_dict() for s in self.statements]
+            "declarations": [d.to_dict() for d in self.declarations]
+        }
+
+class FunctionDeclNode(ASTNode):
+    def __init__(self, return_type, name, params, body, line, column):
+        self.return_type = return_type
+        self.name = name
+        self.params = params  # List of dicts: {'type': str, 'name': str}
+        self.body = body      # List of statements
+        self.line = line
+        self.column = column
+
+    def to_dict(self):
+        return {
+            "type": "FunctionDeclaration",
+            "return_type": self.return_type,
+            "name": self.name,
+            "parameters": self.params,
+            "body": [s.to_dict() for s in self.body]
+        }
+
+class FunctionCallNode(ASTNode):
+    def __init__(self, name, args, line, column):
+        self.name = name
+        self.args = args # List of expression nodes
+        self.line = line
+        self.column = column
+
+    def to_dict(self):
+        return {
+            "type": "FunctionCall",
+            "name": self.name,
+            "arguments": [a.to_dict() for a in self.args]
+        }
+
+class ReturnNode(ASTNode):
+    def __init__(self, value, line, column):
+        self.value = value # Expression node or None
+        self.line = line
+        self.column = column
+
+    def to_dict(self):
+        return {
+            "type": "Return",
+            "value": self.value.to_dict() if self.value else None
         }
 
 class VarDeclNode(ASTNode):
@@ -113,13 +157,15 @@ class WhileNode(ASTNode):
         }
 
 class PrintNode(ASTNode):
-    def __init__(self, expression, line, column):
+    def __init__(self, expression, is_string, line, column):
         self.expression = expression
+        self.is_string = is_string
         self.line = line
         self.column = column
 
     def to_dict(self):
         return {
             "type": "Print",
-            "expression": self.expression.to_dict()
+            "is_string": self.is_string,
+            "expression": self.expression.to_dict() if self.expression else None
         }
