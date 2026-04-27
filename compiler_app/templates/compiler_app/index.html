@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Compiler Visualizer</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'compiler_app/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Mini Compiler Visualizer</h1>
+            <p>Educational tool to explore compiler phases step by step.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="editor-section">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Source Code</h2>
+                    <div class="actions">
+                        <select id="example-select">
+                            <option value="">Load Example...</option>
+                            <option value="arithmetic">Valid Arithmetic</option>
+                            <option value="ifelse">If-Else Program</option>
+                            <option value="while">While Loop Program</option>
+                            <option value="invalid">Invalid Program</option>
+                        </select>
+                        <button id="clear-btn" class="btn secondary">Clear</button>
+                        <button id="compile-btn" class="btn primary">Compile & Visualize</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <textarea id="source-code" placeholder="Write your C-like code here..."></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section id="pipeline" class="pipeline-section">
+            <div class="pipeline-step" data-phase="lexical">Lexical</div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step" data-phase="syntax">Syntax</div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step" data-phase="semantic">Semantic</div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step" data-phase="intermediate">ICG</div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step" data-phase="optimization">Optimization</div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step" data-phase="code_generation">Target Code</div>
+        </section>
+
+        <section id="results" class="results-grid">
+            <!-- Lexical Card -->
+            <div class="card result-card" id="lexical-card">
+                <div class="card-header">
+                    <h3>Lexical Analysis</h3>
+                    <span class="status-badge">Pending</span>
+                </div>
+                <div class="card-body">
+                    <p class="phase-desc">Tokenizes the source code into atomic units.</p>
+                    <div class="table-container">
+                        <table id="tokens-table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Value</th>
+                                    <th>Line</th>
+                                    <th>Col</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Syntax Card -->
+            <div class="card result-card" id="syntax-card">
+                <div class="card-header">
+                    <h3>Syntax Analysis</h3>
+                    <span class="status-badge">Pending</span>
+                </div>
+                <div class="card-body">
+                    <p class="phase-desc">Builds an Abstract Syntax Tree (AST).</p>
+                    <pre id="ast-output"></pre>
+                </div>
+            </div>
+
+            <!-- Semantic Card -->
+            <div class="card result-card" id="semantic-card">
+                <div class="card-header">
+                    <h3>Semantic Analysis</h3>
+                    <span class="status-badge">Pending</span>
+                </div>
+                <div class="card-body">
+                    <p class="phase-desc">Checks for semantic errors and builds Symbol Table.</p>
+                    <div class="table-container">
+                        <table id="symbols-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Line</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Intermediate Card -->
+            <div class="card result-card" id="intermediate-card">
+                <div class="card-header">
+                    <h3>Intermediate Code</h3>
+                    <span class="status-badge">Pending</span>
+                </div>
+                <div class="card-body">
+                    <p class="phase-desc">Generates Three Address Code (TAC).</p>
+                    <div class="table-container">
+                        <table id="tac-table">
+                            <thead>
+                                <tr>
+                                    <th>Op</th>
+                                    <th>Arg1</th>
+                                    <th>Arg2</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optimization Card -->
+            <div class="card result-card" id="optimization-card">
+                <div class="card-header">
+                    <h3>Code Optimization</h3>
+                    <span class="status-badge">Pending</span>
+                </div>
+                <div class="card-body">
+                    <p class="phase-desc">Performs constant folding and propagation.</p>
+                    <div class="table-container">
+                        <table id="optimized-tac-table">
+                            <thead>
+                                <tr>
+                                    <th>Op</th>
+                                    <th>Arg1</th>
+                                    <th>Arg2</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Card -->
+            <div class="card result-card" id="code_generation-card">
+                <div class="card-header">
+                    <h3>Target Code Generation</h3>
+                    <span class="status-badge">Pending</span>
+                </div>
+                <div class="card-body">
+                    <p class="phase-desc">Generates pseudo-assembly code.</p>
+                    <pre id="assembly-output"></pre>
+                </div>
+            </div>
+        </section>
+
+        <div id="error-container" class="error-banner hidden">
+            <h4>Errors Found:</h4>
+            <ul id="error-list"></ul>
+        </div>
+    </main>
+
+    <script src="{% static 'compiler_app/script.js' %}"></script>
+</body>
+</html>
